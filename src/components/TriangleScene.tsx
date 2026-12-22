@@ -31,6 +31,15 @@ export function TriangleScene({ scene, spin = 0, litSides = 0 }: Props) {
       {scene === "midpoint" && <Midpoint />}
       {scene === "angle-bisector" && <AngleBisector />}
       {scene === "pythagoras" && <Pythagoras />}
+      {scene === "point" && <PointOnly />}
+      {scene === "point-line" && <PointLine />}
+      {scene === "segment" && <Segment />}
+      {scene === "ray" && <Ray />}
+      {scene === "straight-curve" && <StraightCurve />}
+      {scene === "angle-open" && <AngleOpen />}
+      {scene === "quads" && <Quads />}
+      {scene === "circle-parts" && <CircleParts />}
+      {scene === "polygons" && <Polygons />}
     </div>
   );
 }
@@ -274,6 +283,112 @@ function Pythagoras() {
       <rect x="50" y="70" width="40" height="80" fill="#1ecad3" />
       <text x="200" y="100" className="scene-label">3-4-5</text>
       <text x="160" y="210" textAnchor="middle" className="scene-label">squares on the sides</text>
+    </svg>
+  );
+}
+
+function PointOnly() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <circle cx="160" cy="100" r="16" fill="#ff6b6b" />
+      <text x="160" y="160" textAnchor="middle" className="scene-label">a point marks a place</text>
+    </svg>
+  );
+}
+
+function PointLine() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <circle cx="70" cy="70" r="8" fill="#ff6b6b" />
+      <text x="70" y="52" textAnchor="middle" className="scene-mini">point</text>
+      <line x1="36" y1="140" x2="284" y2="140" stroke="#7c5cff" strokeWidth="8" strokeLinecap="round" />
+      <polygon points="28,140 44,130 44,150" fill="#7c5cff" />
+      <polygon points="292,140 276,130 276,150" fill="#7c5cff" />
+      <text x="160" y="178" textAnchor="middle" className="scene-label">a line keeps going</text>
+    </svg>
+  );
+}
+
+function Segment() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <line x1="60" y1="110" x2="260" y2="110" stroke="#1ecad3" strokeWidth="10" strokeLinecap="round" />
+      <circle cx="60" cy="110" r="10" fill="#ff6b6b" />
+      <circle cx="260" cy="110" r="10" fill="#ffc93c" />
+      <text x="160" y="160" textAnchor="middle" className="scene-label">a segment has two ends</text>
+    </svg>
+  );
+}
+
+function Ray() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <circle cx="56" cy="120" r="10" fill="#ff6b6b" />
+      <line x1="56" y1="120" x2="250" y2="70" stroke="#ffc93c" strokeWidth="10" strokeLinecap="round" />
+      <polygon points="268,64 244,58 252,82" fill="#ffc93c" />
+      <text x="160" y="180" textAnchor="middle" className="scene-label">a ray has one end</text>
+    </svg>
+  );
+}
+
+function StraightCurve() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <line x1="36" y1="80" x2="150" y2="80" stroke="#3ddc97" strokeWidth="10" strokeLinecap="round" />
+      <circle cx="36" cy="80" r="8" fill="#2b2150" />
+      <circle cx="150" cy="80" r="8" fill="#2b2150" />
+      <path d="M180 150 C210 40, 250 180, 290 70" fill="none" stroke="#ff6b6b" strokeWidth="10" strokeLinecap="round" />
+      <text x="92" y="120" textAnchor="middle" className="scene-mini">straight</text>
+      <text x="236" y="178" textAnchor="middle" className="scene-mini">curved</text>
+    </svg>
+  );
+}
+
+function AngleOpen() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <line x1="70" y1="170" x2="250" y2="170" stroke="#7c5cff" strokeWidth="8" strokeLinecap="round" />
+      <line x1="70" y1="170" x2="210" y2="48" stroke="#1ecad3" strokeWidth="8" strokeLinecap="round" />
+      <circle cx="70" cy="170" r="8" fill="#ff6b6b" />
+      <path d="M118 170 A48 48 0 0 0 104 132" fill="none" stroke="#ff6b6b" strokeWidth="5" />
+      <text x="160" y="204" textAnchor="middle" className="scene-label">the opening is the angle</text>
+    </svg>
+  );
+}
+
+function Quads() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <rect x="28" y="58" width="70" height="70" fill="#ffc93c" stroke="#2b2150" strokeWidth="4" />
+      <rect x="124" y="70" width="96" height="58" fill="#1ecad3" stroke="#2b2150" strokeWidth="4" />
+      <polygon points="236,128 262,62 304,62 278,128" fill="#7c5cff" stroke="#2b2150" strokeWidth="4" />
+      <text x="63" y="154" textAnchor="middle" className="scene-mini">square</text>
+      <text x="172" y="154" textAnchor="middle" className="scene-mini">rectangle</text>
+      <text x="270" y="154" textAnchor="middle" className="scene-mini">rhombus</text>
+    </svg>
+  );
+}
+
+function CircleParts() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <circle cx="160" cy="104" r="70" fill="#fff6e8" stroke="#7c5cff" strokeWidth="6" />
+      <circle cx="160" cy="104" r="6" fill="#ff6b6b" />
+      <line x1="160" y1="104" x2="230" y2="104" stroke="#1ecad3" strokeWidth="5" />
+      <line x1="96" y1="78" x2="224" y2="130" stroke="#ffc93c" strokeWidth="4" />
+      <text x="196" y="96" className="scene-mini">radius</text>
+      <text x="160" y="200" textAnchor="middle" className="scene-label">center, radius, diameter</text>
+    </svg>
+  );
+}
+
+function Polygons() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="78,150 48,108 68,62 108,62 128,108" fill="#ff6b6b" />
+      <polygon points="196,58 236,78 236,122 196,142 156,122 156,78" fill="#1ecad3" />
+      <text x="88" y="180" textAnchor="middle" className="scene-mini">5 sides</text>
+      <text x="196" y="180" textAnchor="middle" className="scene-mini">6 sides</text>
     </svg>
   );
 }

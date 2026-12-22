@@ -77,14 +77,19 @@ export function KaizenApp() {
     openedNext: boolean;
     graded: Graded[];
   } | null>(null);
-  const [topicId, setTopicId] = useState("triangles");
+  const [topicId, setTopicId] = useState("lines");
+  const [account, setAccount] = useState<{ name: string; email: string; simulated: boolean } | null>(null);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("kaizen-sound");
     if (saved === "off") setSound(false);
-    api<{ learners: Learner[] }>("/api/learners")
-      .then((data) => {
-        setLearners(data.learners);
+    Promise.all([
+      api<{ learners: Learner[] }>("/api/learners"),
+      api<{ name: string; email: string; simulated: boolean }>("/api/me"),
+    ])
+      .then(([learnerData, me]) => {
+        setLearners(learnerData.learners);
+        setAccount(me);
         setScreen("profiles");
       })
       .catch((err: Error) => {
@@ -148,6 +153,7 @@ export function KaizenApp() {
         {screen === "profiles" && (
           <Profiles
             learners={learners}
+            account={account}
             onPick={chooseLearner}
             onCreate={() => {
               setError("");
@@ -323,10 +329,12 @@ export function KaizenApp() {
 
 function Profiles({
   learners,
+  account,
   onPick,
   onCreate,
 }: {
   learners: Learner[];
+  account: { name: string; email: string; simulated: boolean } | null;
   onPick: (learner: Learner) => void;
   onCreate: () => void;
 }) {
@@ -334,7 +342,15 @@ function Profiles({
     <section className="panel">
       <p className="eyebrow">Who is learning today?</p>
       <h1>Pick your picture</h1>
-      <p className="lead">Each child gets a simple profile, so we can remember stars, skills, and the next triangle lesson.</p>
+      <p className="lead">Each child gets a profile under the signed-in email, so stars and the next lesson stay with that account.</p>
+      {account?.email ? (
+        <p className="account-note">
+          Progress is saved for {account.email}.
+          {account.simulated ? " This preview uses a practice sign-in, not a real account." : " Sign in with that email, including a Gmail address, to come back to the same progress."}
+        </p>
+      ) : (
+        <p className="account-note">Sign in with your email to keep each child&apos;s progress.</p>
+      )}
       <div className="learner-grid">
         {learners.map((item) => (
           <button key={item.id} className="learner-card" type="button" onClick={() => onPick(item)}>
@@ -453,12 +469,12 @@ function Home({
         <span className="avatar big">{AVATAR_EMOJI[learner.avatar] ?? "⭐"}</span>
         <div>
           <p className="eyebrow">Hello, {learner.name}</p>
-          <h1>Today we learn {current?.title ?? "triangles"}</h1>
+          <h1>Today we learn {current?.title ?? "lines and segments"}</h1>
         </div>
       </div>
       <article className="topic-card">
         <p className="eyebrow">Maths · Grade {learner.grade} path</p>
-        <h2>{current?.title ?? "Triangle basics"}</h2>
+        <h2>{current?.title ?? "Lines and segments"}</h2>
         <p>{current?.idea ?? "One topic at a time. The next topic opens when this one is steady."}</p>
         <div className="stat-row">
           <div>

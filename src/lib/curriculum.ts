@@ -39,7 +39,16 @@ export type SceneId =
   | "area-formula"
   | "midpoint"
   | "angle-bisector"
-  | "pythagoras";
+  | "pythagoras"
+  | "point"
+  | "point-line"
+  | "segment"
+  | "ray"
+  | "straight-curve"
+  | "angle-open"
+  | "quads"
+  | "circle-parts"
+  | "polygons";
 
 export type Reel = {
   id: string;

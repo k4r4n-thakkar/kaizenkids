@@ -14,7 +14,7 @@ const nunito = Nunito({
 
 export const metadata: Metadata = {
   title: "Kaizen Kids",
-  description: "Adaptive maths lessons that meet each child where they are. Today's topic: triangles.",
+  description: "Adaptive maths lessons that meet each child where they are, from lines and angles to shapes.",
   appleWebApp: {
     capable: true,
     title: "Kaizen Kids",
