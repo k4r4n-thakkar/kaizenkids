@@ -1,6 +1,6 @@
 # Kaizen Kids
 
-A mobile and iPad friendly maths classroom. The first demo teaches one topic, triangles, and adapts to the child.
+A mobile and iPad friendly maths classroom. Each session teaches one topic. The path starts with triangle basics, then angles, area, altitude, area with height, side bisectors, angle bisectors, and Pythagoras.
 
 ## What the demo does
 
@@ -11,6 +11,7 @@ A mobile and iPad friendly maths classroom. The first demo teaches one topic, tr
 - A questionnaire that marks every answer and explains it.
 - Progress: stars, level, skill bars, and recent lessons.
 - If the score is low, the lesson path steps down and the cards can be learned again. If the score is high, a challenge round opens.
+- The next topic opens after a finished lesson at 80% or better. Later lessons start with two warm-up questions from the topic before.
 
 The lessons borrow from the Russian maths habit of looking closely, comparing, and asking how you know.
 

@@ -1,20 +1,12 @@
-import {
-  CHALLENGE,
-  QUIZZES,
-  SKILL_LABELS,
-  TOPIC,
-  type Level,
-  type SkillId,
-} from "@/lib/curriculum";
+import { getPack, questionsForTopic, skillLabel } from "@/lib/ladder";
 import { sql } from "@/lib/db";
 import { isUuid, learnerFor } from "@/lib/learners";
 import { json, requireViewer } from "@/lib/viewer";
+import type { Level } from "@/lib/curriculum";
 
 export const dynamic = "force-dynamic";
 
 const LEVELS = new Set(["sprout", "grower", "explorer"]);
-
-type AnswerIn = { questionId: string; choiceId: string };
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const viewer = await requireViewer(request);
@@ -29,12 +21,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   } catch {
     return json({ error: "The questionnaire is missing." }, 400);
   }
-  const data = body as {
-    sessionId?: unknown;
-    level?: unknown;
-    challenge?: unknown;
-    answers?: unknown;
-  };
+  const data = body as { sessionId?: unknown; level?: unknown; challenge?: unknown; answers?: unknown };
   if (typeof data.sessionId !== "string" || !isUuid(data.sessionId)) {
     return json({ error: "This lesson session was not found." }, 400);
   }
@@ -45,39 +32,32 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const challenge = data.challenge === true;
   if (!Array.isArray(data.answers)) return json({ error: "Answers are missing." }, 400);
 
-  const expected = challenge ? [...QUIZZES[level], ...CHALLENGE] : QUIZZES[level];
-  if (data.answers.length !== expected.length) {
-    return json({ error: "Please answer every question." }, 400);
-  }
-
-  const sessions = await sql<{ id: string; learner_id: string; finished_at: string | null }>(
-    "select id, learner_id, finished_at from learning_sessions where id = $1 and learner_id = $2",
+  const sessions = await sql<{ id: string; topic: string; finished_at: string | null }>(
+    "select id, topic, finished_at from learning_sessions where id = $1 and learner_id = $2",
     [data.sessionId, learner.id],
   );
   if (!sessions[0]) return json({ error: "This lesson session was not found." }, 404);
   if (sessions[0].finished_at) return json({ error: "This questionnaire was already saved." }, 409);
 
-  const graded: {
-    questionId: string;
-    correct: boolean;
-    skill: SkillId;
-    explain: string;
-    answerId: string;
-    choiceId: string;
-  }[] = [];
-  const seen = new Set<string>();
+  const topicId = sessions[0].topic;
+  const pack = getPack(topicId);
+  if (!pack) return json({ error: "That topic is not on the path." }, 400);
+  const expected = questionsForTopic(topicId, level, challenge);
+  if (data.answers.length !== expected.length) {
+    return json({ error: "Please answer every question." }, 400);
+  }
 
+  const graded: { questionId: string; correct: boolean; skill: string; explain: string }[] = [];
+  const seen = new Set<string>();
   for (const item of data.answers) {
-    const row = item as AnswerIn;
+    const row = item as { questionId?: unknown; choiceId?: unknown };
     if (typeof row.questionId !== "string" || typeof row.choiceId !== "string") {
       return json({ error: "An answer looks incomplete." }, 400);
     }
     if (seen.has(row.questionId)) return json({ error: "Each question can be answered once." }, 400);
     seen.add(row.questionId);
     const question = expected.find((entry) => entry.id === row.questionId);
-    if (!question) {
-      return json({ error: "That question is not on this questionnaire." }, 400);
-    }
+    if (!question) return json({ error: "That question is not on this questionnaire." }, 400);
     if (!question.choices.some((choice) => choice.id === row.choiceId)) {
       return json({ error: "That choice is not on the question." }, 400);
     }
@@ -86,8 +66,6 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       correct: question.answerId === row.choiceId,
       skill: question.skill,
       explain: question.explain,
-      answerId: question.answerId,
-      choiceId: row.choiceId,
     });
   }
 
@@ -107,7 +85,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
        on conflict (learner_id, topic, skill) do update
          set correct = skill_scores.correct + excluded.correct,
              attempts = skill_scores.attempts + 1`,
-      [learner.id, TOPIC, item.skill, item.correct ? 1 : 0],
+      [learner.id, topicId, item.skill, item.correct ? 1 : 0],
     );
   }
 
@@ -134,13 +112,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
            mastery = $5,
            sessions_completed = topic_progress.sessions_completed + 1,
            last_session_at = now()`,
-    [learner.id, TOPIC, nextLevel, starsEarned, percent],
+    [learner.id, topicId, nextLevel, starsEarned, percent],
   );
 
   const weak = [...new Set(graded.filter((item) => !item.correct).map((item) => item.skill))].map((skill) => ({
     skill,
-    label: SKILL_LABELS[skill],
+    label: skillLabel(skill),
   }));
+
+  const unlockedNext = percent >= 80;
 
   return json({
     score,
@@ -150,6 +130,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     starsEarned,
     nextLevel,
     weak,
+    topic: topicId,
+    topicTitle: pack.title,
+    openedNext: unlockedNext,
     graded,
   });
 }

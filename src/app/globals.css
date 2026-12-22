@@ -154,6 +154,20 @@ h2 { margin: 0.4rem 0; }
   flex-direction: column;
 }
 .stat-row strong { font-size: 1.3rem; }
+.path-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.path-card {
+  border: 0;
+  text-align: left;
+  background: #fff8ef;
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.path-card span { color: var(--muted); }
+.locked-card { opacity: 0.7; cursor: not-allowed; }
 .locked-row { grid-template-columns: repeat(3, 1fr); margin-top: 12px; }
 .locked { background: rgba(255,255,255,0.7); border-radius: 16px; padding: 12px 8px; text-align: center; }
 

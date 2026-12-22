@@ -21,6 +21,16 @@ export function TriangleScene({ scene, spin = 0, litSides = 0 }: Props) {
       {scene === "flag" && <Flag />}
       {scene === "shapes" && <Shapes />}
       {scene === "roof" && <Roof />}
+      {scene === "angles" && <Angles />}
+      {scene === "angle-sum" && <AngleSum />}
+      {scene === "area-grid" && <AreaGrid />}
+      {scene === "half-rect" && <HalfRect />}
+      {scene === "altitude" && <Altitude />}
+      {scene === "altitude-out" && <AltitudeOut />}
+      {scene === "area-formula" && <AreaFormula />}
+      {scene === "midpoint" && <Midpoint />}
+      {scene === "angle-bisector" && <AngleBisector />}
+      {scene === "pythagoras" && <Pythagoras />}
     </div>
   );
 }
@@ -153,6 +163,117 @@ function Roof() {
       <rect x="78" y="110" width="164" height="78" fill="#ffe8a3" />
       <rect x="140" y="136" width="36" height="52" fill="#7c5cff" />
       <text x="160" y="208" textAnchor="middle" className="scene-label">a roof can hide a triangle</text>
+    </svg>
+  );
+}
+
+function Angles() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="70,170 70,50 250,170" fill="#efe9ff" stroke="#7c5cff" strokeWidth="5" />
+      <path d="M70 140 A30 30 0 0 1 98 170" fill="none" stroke="#ff6b6b" strokeWidth="5" />
+      <text x="160" y="204" textAnchor="middle" className="scene-label">the opening is the angle</text>
+    </svg>
+  );
+}
+
+function AngleSum() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="160,30 250,150 70,150" fill="#1ecad3" />
+      <line x1="40" y1="180" x2="280" y2="180" stroke="#2b2150" strokeWidth="6" strokeLinecap="round" />
+      <text x="160" y="208" textAnchor="middle" className="scene-label">three corners make a straight line</text>
+    </svg>
+  );
+}
+
+function AreaGrid() {
+  const cells = [];
+  for (let row = 0; row < 3; row += 1) {
+    for (let col = 0; col < 4; col += 1) {
+      cells.push(<rect key={`${row}-${col}`} x={70 + col * 36} y={36 + row * 36} width="36" height="36" fill={row + col < 4 ? "#ffd166" : "#fff"} stroke="#f4a261" />);
+    }
+  }
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      {cells}
+      <polygon points="70,144 214,144 70,36" fill="#ff6b6b" opacity="0.85" />
+      <text x="160" y="204" textAnchor="middle" className="scene-label">count the squares covered</text>
+    </svg>
+  );
+}
+
+function HalfRect() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <rect x="60" y="40" width="200" height="120" fill="#fff6e8" stroke="#2b2150" strokeWidth="4" />
+      <polygon points="60,160 260,160 60,40" fill="#ff6b6b" />
+      <text x="160" y="200" textAnchor="middle" className="scene-label">the triangle is half the rectangle</text>
+    </svg>
+  );
+}
+
+function Altitude() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="160,36 260,170 60,170" fill="#efe9ff" stroke="#7c5cff" strokeWidth="4" />
+      <line x1="160" y1="36" x2="160" y2="170" stroke="#ff6b6b" strokeWidth="5" strokeDasharray="6 6" />
+      <path d="M160 150 L180 150 L180 170" fill="none" stroke="#ff6b6b" strokeWidth="4" />
+      <text x="160" y="204" textAnchor="middle" className="scene-label">altitude meets the base squarely</text>
+    </svg>
+  );
+}
+
+function AltitudeOut() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="70,150 150,50 250,150" fill="#ffe8a3" stroke="#2b2150" strokeWidth="4" />
+      <line x1="40" y1="150" x2="280" y2="150" stroke="#2b2150" strokeWidth="3" />
+      <line x1="150" y1="50" x2="40" y2="150" stroke="#ff6b6b" strokeWidth="5" strokeDasharray="6 6" />
+      <text x="160" y="200" textAnchor="middle" className="scene-label">sometimes the altitude lands outside</text>
+    </svg>
+  );
+}
+
+function AreaFormula() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="50,170 270,170 160,40" fill="#3ddc97" />
+      <line x1="160" y1="40" x2="160" y2="170" stroke="#2b2150" strokeWidth="4" strokeDasharray="5 5" />
+      <text x="160" y="200" textAnchor="middle" className="scene-label">half of base times height</text>
+    </svg>
+  );
+}
+
+function Midpoint() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="160,36 260,170 60,170" fill="#ffd166" stroke="#2b2150" strokeWidth="4" />
+      <line x1="160" y1="36" x2="160" y2="170" stroke="#7c5cff" strokeWidth="5" />
+      <circle cx="160" cy="170" r="8" fill="#ff6b6b" />
+      <text x="160" y="204" textAnchor="middle" className="scene-label">median to the midpoint</text>
+    </svg>
+  );
+}
+
+function AngleBisector() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="70,170 160,40 250,170" fill="#efe9ff" stroke="#7c5cff" strokeWidth="4" />
+      <line x1="160" y1="40" x2="160" y2="170" stroke="#ff6b6b" strokeWidth="5" />
+      <text x="160" y="204" textAnchor="middle" className="scene-label">two equal angles</text>
+    </svg>
+  );
+}
+
+function Pythagoras() {
+  return (
+    <svg viewBox="0 0 320 220" className="scene-svg">
+      <polygon points="90,150 90,70 200,150" fill="#fff" stroke="#2b2150" strokeWidth="4" />
+      <rect x="90" y="150" width="40" height="40" fill="#ffc93c" />
+      <rect x="50" y="70" width="40" height="80" fill="#1ecad3" />
+      <text x="200" y="100" className="scene-label">3-4-5</text>
+      <text x="160" y="210" textAnchor="middle" className="scene-label">squares on the sides</text>
     </svg>
   );
 }

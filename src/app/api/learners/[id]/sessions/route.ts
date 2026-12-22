@@ -1,6 +1,7 @@
-import { TOPIC, type Level } from "@/lib/curriculum";
+import { getPack, type Level } from "@/lib/ladder";
 import { sql } from "@/lib/db";
 import { learnerFor } from "@/lib/learners";
+import { assertTopicOpen } from "@/lib/unlock";
 import { json, requireViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -20,15 +21,19 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   } catch {
     return json({ error: "The lesson could not start." }, 400);
   }
-  const level = (body as { level?: unknown }).level;
-  if (typeof level !== "string" || !LEVELS.has(level)) {
+  const data = body as { level?: unknown; topic?: unknown };
+  const topicId = typeof data.topic === "string" ? data.topic : "";
+  if (!getPack(topicId)) return json({ error: "That topic is not on the path." }, 400);
+  const locked = await assertTopicOpen(learner.id, topicId);
+  if (locked) return json({ error: locked }, 403);
+  if (typeof data.level !== "string" || !LEVELS.has(data.level)) {
     return json({ error: "That learning level is not available." }, 400);
   }
 
   const sessionId = crypto.randomUUID();
   await sql(
     "insert into learning_sessions (id, learner_id, topic, level) values ($1, $2, $3, $4)",
-    [sessionId, learner.id, TOPIC, level as Level],
+    [sessionId, learner.id, topicId, data.level as Level],
   );
-  return json({ sessionId });
+  return json({ sessionId, topic: topicId });
 }

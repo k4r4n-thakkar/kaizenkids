@@ -1,33 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AVATARS,
-  LEVEL_COPY,
-  PLACEMENT,
-  REELS,
-  SKILL_LABELS,
-  questionsFor,
-  type Level,
-  type Question,
-  type Reel,
-} from "@/lib/curriculum";
+import { AVATARS, LEVEL_COPY, type Level, type Question, type Reel } from "@/lib/curriculum";
+import { getPack, questionsForTopic, reelsFor, skillLabel, type LadderTopic } from "@/lib/ladder";
 import { Mascot, TriangleScene } from "./TriangleScene";
 
 type Learner = { id: string; name: string; avatar: string; grade: number };
 
 type ProgressPayload = {
   learner: Learner;
-  progress: {
-    level: Level;
-    placement_score: number | null;
-    stars: number;
-    mastery: number;
-    sessions_completed: number;
-  } | null;
-  skills: { skill: string; correct: number; attempts: number }[];
+  ladder: LadderTopic[];
+  currentTopicId: string;
+  stars: number;
+  skills: { topic: string; skill: string; correct: number; attempts: number }[];
   sessions: {
     id: string;
+    topic: string;
     level: string;
     quiz_score: number | null;
     quiz_total: number | null;
@@ -42,6 +30,7 @@ type Screen =
   | "create"
   | "home"
   | "placement"
+  | "warmup"
   | "lesson"
   | "quiz"
   | "results"
@@ -84,8 +73,11 @@ export function KaizenApp() {
     starsEarned: number;
     nextLevel: Level;
     weak: { skill: string; label: string }[];
+    topicTitle: string;
+    openedNext: boolean;
     graded: Graded[];
   } | null>(null);
+  const [topicId, setTopicId] = useState("triangles");
 
   useEffect(() => {
     const saved = window.localStorage.getItem("kaizen-sound");
@@ -127,7 +119,8 @@ export function KaizenApp() {
     }
   }
 
-  const reels = REELS[sessionLevel];
+  const reels = reelsFor(topicId, sessionLevel);
+  const pack = getPack(topicId);
 
   return (
     <div className="page">
@@ -180,23 +173,29 @@ export function KaizenApp() {
             progress={progress}
             onSwitch={() => setScreen("profiles")}
             onProgress={() => setScreen("progress")}
-            onStart={async () => {
+            onStart={async (nextTopic) => {
               setError("");
               setChallenge(false);
               setResult(null);
-              if (!progress?.progress?.level) {
+              setTopicId(nextTopic);
+              const topic = progress?.ladder.find((item) => item.id === nextTopic);
+              if (!topic?.unlocked) {
+                setError(topic?.lockReason ?? "That topic is still locked.");
+                return;
+              }
+              if (!topic.progress?.level) {
                 setScreen("placement");
                 return;
               }
-              setSessionLevel(progress.progress.level);
+              setSessionLevel(topic.progress.level);
               try {
                 const started = await api<{ sessionId: string }>(`/api/learners/${learner.id}/sessions`, {
                   method: "POST",
-                  body: JSON.stringify({ level: progress.progress.level }),
+                  body: JSON.stringify({ level: topic.progress.level, topic: nextTopic }),
                 });
                 setSessionId(started.sessionId);
                 setReelIndex(0);
-                setScreen("lesson");
+                setScreen(getPack(nextTopic)?.warmup.length ? "warmup" : "lesson");
               } catch (err) {
                 setError(err instanceof Error ? err.message : "Could not start the lesson.");
               }
@@ -208,21 +207,35 @@ export function KaizenApp() {
           <QuestionFlow
             title="Quick check"
             subtitle="A few pictures first, so the lesson can meet you where you are."
-            questions={PLACEMENT}
+            questions={pack?.placement ?? []}
             sound={sound}
             onDone={async (answers) => {
               const placed = await api<{ level: Level; score: number }>(`/api/learners/${learner.id}/placement`, {
                 method: "POST",
-                body: JSON.stringify({ answers }),
+                body: JSON.stringify({ answers, topic: topicId }),
               });
               setSessionLevel(placed.level);
               const started = await api<{ sessionId: string }>(`/api/learners/${learner.id}/sessions`, {
                 method: "POST",
-                body: JSON.stringify({ level: placed.level }),
+                body: JSON.stringify({ level: placed.level, topic: topicId }),
               });
               setSessionId(started.sessionId);
               await refreshProgress(learner.id);
               setReelIndex(0);
+              setScreen(pack?.warmup.length ? "warmup" : "lesson");
+            }}
+          />
+        )}
+
+        {screen === "warmup" && learner && (
+          <QuestionFlow
+            title="Warm-up"
+            subtitle="Two questions from the topic before this one, then today's lesson."
+            questions={pack?.warmup ?? []}
+            sound={sound}
+            reveal
+            doneLabel="Start the lesson"
+            onDone={async () => {
               setScreen("lesson");
             }}
           />
@@ -231,6 +244,7 @@ export function KaizenApp() {
         {screen === "lesson" && learner && (
           <Lesson
             learner={learner}
+            topicId={topicId}
             level={sessionLevel}
             reels={reels}
             index={reelIndex}
@@ -244,7 +258,7 @@ export function KaizenApp() {
           <QuestionFlow
             title={challenge ? "Challenge round" : "Today's questionnaire"}
             subtitle="Choose an answer. I will show you why."
-            questions={questionsFor(sessionLevel, challenge)}
+            questions={questionsForTopic(topicId, sessionLevel, challenge)}
             sound={sound}
             reveal
             onDone={async (answers) => {
@@ -256,6 +270,8 @@ export function KaizenApp() {
                 starsEarned: number;
                 nextLevel: Level;
                 weak: { skill: string; label: string }[];
+                topicTitle: string;
+                openedNext: boolean;
                 graded: Graded[];
               }>(`/api/learners/${learner.id}/results`, {
                 method: "POST",
@@ -277,7 +293,7 @@ export function KaizenApp() {
             onChallenge={async () => {
               const started = await api<{ sessionId: string }>(`/api/learners/${learner.id}/sessions`, {
                 method: "POST",
-                body: JSON.stringify({ level: sessionLevel }),
+                body: JSON.stringify({ level: sessionLevel, topic: topicId }),
               });
               setSessionId(started.sessionId);
               setChallenge(true);
@@ -288,7 +304,7 @@ export function KaizenApp() {
               setSessionLevel(result.nextLevel);
               const started = await api<{ sessionId: string }>(`/api/learners/${learner.id}/sessions`, {
                 method: "POST",
-                body: JSON.stringify({ level: result.nextLevel }),
+                body: JSON.stringify({ level: result.nextLevel, topic: topicId }),
               });
               setSessionId(started.sessionId);
               setReelIndex(0);
@@ -426,50 +442,63 @@ function Home({
 }: {
   learner: Learner;
   progress: ProgressPayload | null;
-  onStart: () => void;
+  onStart: (topicId: string) => void;
   onProgress: () => void;
   onSwitch: () => void;
 }) {
-  const placed = progress?.progress;
+  const current = progress?.ladder.find((topic) => topic.id === progress.currentTopicId) ?? progress?.ladder[0];
   return (
     <section className="panel home">
       <div className="hello">
         <span className="avatar big">{AVATAR_EMOJI[learner.avatar] ?? "⭐"}</span>
         <div>
           <p className="eyebrow">Hello, {learner.name}</p>
-          <h1>Today we learn triangles</h1>
+          <h1>Today we learn {current?.title ?? "triangles"}</h1>
         </div>
       </div>
       <article className="topic-card">
         <p className="eyebrow">Maths · Grade {learner.grade} path</p>
-        <h2>Triangles</h2>
-        <p>
-          {placed
-            ? LEVEL_COPY[placed.level].blurb
-            : "First a short check, then reel lessons, then a questionnaire. I will adapt if a card feels hard."}
-        </p>
+        <h2>{current?.title ?? "Triangle basics"}</h2>
+        <p>{current?.idea ?? "One topic at a time. The next topic opens when this one is steady."}</p>
         <div className="stat-row">
           <div>
-            <strong>{placed?.stars ?? 0}</strong>
+            <strong>{progress?.stars ?? 0}</strong>
             <span>Stars</span>
           </div>
           <div>
-            <strong>{placed ? LEVEL_COPY[placed.level].name : "New"}</strong>
+            <strong>{current?.progress ? LEVEL_COPY[current.progress.level].name : "New"}</strong>
             <span>Level</span>
           </div>
           <div>
-            <strong>{placed?.mastery ?? 0}%</strong>
+            <strong>{current?.progress?.mastery ?? 0}%</strong>
             <span>Mastery</span>
           </div>
         </div>
-        <button className="primary wide" type="button" onClick={onStart}>
-          {placed ? "Start today's lesson" : "Start with a quick check"}
+        <button className="primary wide" type="button" onClick={() => current && onStart(current.id)}>
+          {current?.progress ? "Start today's lesson" : "Start with a quick check"}
         </button>
       </article>
-      <div className="locked-row">
-        <div className="locked">Reading · soon</div>
-        <div className="locked">Science · soon</div>
-        <div className="locked">More maths · soon</div>
+      <div className="path-list">
+        {(progress?.ladder ?? []).map((topic) => (
+          <button
+            key={topic.id}
+            type="button"
+            className={topic.unlocked ? "path-card" : "path-card locked-card"}
+            onClick={() => topic.unlocked && onStart(topic.id)}
+            disabled={!topic.unlocked}
+          >
+            <strong>
+              {topic.order}. {topic.title}
+            </strong>
+            <span>
+              {topic.unlocked
+                ? topic.progress
+                  ? `${topic.progress.mastery}% · ${LEVEL_COPY[topic.progress.level].name}`
+                  : "Ready for a quick check"
+                : topic.lockReason}
+            </span>
+          </button>
+        ))}
       </div>
       <div className="actions">
         <button className="ghost" type="button" onClick={onSwitch}>
@@ -485,6 +514,7 @@ function Home({
 
 function Lesson({
   learner,
+  topicId,
   level,
   reels,
   index,
@@ -493,6 +523,7 @@ function Lesson({
   onQuiz,
 }: {
   learner: Learner;
+  topicId: string;
   level: Level;
   reels: Reel[];
   index: number;
@@ -616,6 +647,7 @@ function Lesson({
       {teacherOpen && reel && (
         <TeacherSheet
           learner={learner}
+          topicId={topicId}
           level={level}
           reel={reel}
           onClose={() => setTeacherOpen(false)}
@@ -654,11 +686,13 @@ function Checkpoint({
 
 function TeacherSheet({
   learner,
+  topicId,
   level,
   reel,
   onClose,
 }: {
   learner: Learner;
+  topicId: string;
   level: Level;
   reel: Reel;
   onClose: () => void;
@@ -672,7 +706,7 @@ function TeacherSheet({
     try {
       const turn = await api<{ reply: string; askBack: string }>("/api/teacher", {
         method: "POST",
-        body: JSON.stringify({ message: text, level, reelId: reel.id, learnerId: learner.id }),
+        body: JSON.stringify({ message: text, level, reelId: reel.id, learnerId: learner.id, topic: topicId }),
       });
       setTurns((list) => [...list, turn]);
       setMessage("");
@@ -738,6 +772,7 @@ function QuestionFlow({
   questions,
   sound,
   reveal = false,
+  doneLabel = "See results",
   onDone,
 }: {
   title: string;
@@ -745,6 +780,7 @@ function QuestionFlow({
   questions: Question[];
   sound: boolean;
   reveal?: boolean;
+  doneLabel?: string;
   onDone: (answers: { questionId: string; choiceId: string }[]) => Promise<void>;
 }) {
   const [index, setIndex] = useState(0);
@@ -818,7 +854,7 @@ function QuestionFlow({
             }
           }}
         >
-          {index < questions.length - 1 ? "Next" : "See results"}
+          {index < questions.length - 1 ? "Next" : doneLabel}
         </button>
       </div>
     </section>
@@ -842,6 +878,8 @@ function Results({
     starsEarned: number;
     nextLevel: Level;
     weak: { skill: string; label: string }[];
+    topicTitle: string;
+    openedNext: boolean;
   };
   onHome: () => void;
   onProgress: () => void;
@@ -862,8 +900,11 @@ function Results({
         {result.score} of {result.total} · {result.percent}% · {result.starsEarned} new stars
       </p>
       <p className="lead">
-        Next lesson path: {LEVEL_COPY[result.nextLevel].name}. {LEVEL_COPY[result.nextLevel].blurb}
+        {result.topicTitle}. Next time this topic uses the {LEVEL_COPY[result.nextLevel].name} path.
       </p>
+      {result.openedNext && (
+        <p className="lead">This topic is steady. The next topic on the path is open.</p>
+      )}
       {result.weak.length > 0 ? (
         <div className="weak">
           <h2>Ideas to practice</h2>
@@ -910,29 +951,37 @@ function ProgressView({
   return (
     <section className="panel">
       <p className="eyebrow">Progress</p>
-      <h1>{learner.name}&apos;s triangle path</h1>
+      <h1>{learner.name}&apos;s maths path</h1>
       <div className="stat-row">
         <div>
-          <strong>{progress.progress?.stars ?? 0}</strong>
+          <strong>{progress.stars}</strong>
           <span>Stars</span>
         </div>
         <div>
-          <strong>{progress.progress ? LEVEL_COPY[progress.progress.level].name : "—"}</strong>
-          <span>Level</span>
+          <strong>{progress.ladder.filter((topic) => topic.unlocked).length}</strong>
+          <span>Topics open</span>
         </div>
         <div>
-          <strong>{progress.progress?.sessions_completed ?? 0}</strong>
+          <strong>{progress.sessions.filter((session) => session.finished_at).length}</strong>
           <span>Lessons</span>
         </div>
       </div>
+      <h2>Path</h2>
+      <ul className="session-list">
+        {progress.ladder.map((topic) => (
+          <li key={topic.id}>
+            {topic.title}: {topic.unlocked ? `${topic.progress?.mastery ?? 0}%` : "Locked"}
+          </li>
+        ))}
+      </ul>
       <h2>Skills</h2>
       <div className="skill-list">
         {progress.skills.length === 0 && <p className="lead">Finish a questionnaire to fill this map.</p>}
         {progress.skills.map((skill) => {
           const pct = skill.attempts ? Math.round((skill.correct / skill.attempts) * 100) : 0;
-          const label = SKILL_LABELS[skill.skill as keyof typeof SKILL_LABELS] ?? skill.skill;
+          const label = skillLabel(skill.skill);
           return (
-            <div key={skill.skill} className="skill">
+            <div key={`${skill.topic}-${skill.skill}`} className="skill">
               <div>
                 <strong>{label}</strong>
                 <span>
@@ -953,7 +1002,7 @@ function ProgressView({
           .filter((session) => session.finished_at)
           .map((session) => (
             <li key={session.id}>
-              {session.level} · {session.quiz_score}/{session.quiz_total} · {session.outcome}
+              {session.topic} · {session.level} · {session.quiz_score}/{session.quiz_total} · {session.outcome}
             </li>
           ))}
       </ul>

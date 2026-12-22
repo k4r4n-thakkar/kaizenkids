@@ -1,15 +1,6 @@
 export type Level = "sprout" | "grower" | "explorer";
 
-export type SkillId =
-  | "recognize"
-  | "sides"
-  | "corners"
-  | "nonexample"
-  | "equal-sides"
-  | "right-angle"
-  | "classify"
-  | "close-shape"
-  | "story";
+export type SkillId = string;
 
 export type Choice = {
   id: string;
@@ -38,7 +29,17 @@ export type SceneId =
   | "sticks"
   | "flag"
   | "shapes"
-  | "roof";
+  | "roof"
+  | "angles"
+  | "angle-sum"
+  | "area-grid"
+  | "half-rect"
+  | "altitude"
+  | "altitude-out"
+  | "area-formula"
+  | "midpoint"
+  | "angle-bisector"
+  | "pythagoras";
 
 export type Reel = {
   id: string;
@@ -57,7 +58,7 @@ export type Reel = {
 
 export const TOPIC = "triangles";
 
-export const SKILL_LABELS: Record<SkillId, string> = {
+export const SKILL_LABELS: Record<string, string> = {
   recognize: "Spot a triangle",
   sides: "Count the sides",
   corners: "Find the corners",

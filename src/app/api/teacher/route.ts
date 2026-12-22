@@ -1,6 +1,7 @@
 import { askTeacher } from "@/lib/teacher";
 import { learnerFor } from "@/lib/learners";
 import { json, requireViewer } from "@/lib/viewer";
+import { getPack } from "@/lib/ladder";
 import type { Level } from "@/lib/curriculum";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: "Ask a short question." }, 400);
   }
-  const data = body as { message?: unknown; level?: unknown; reelId?: unknown; learnerId?: unknown };
+  const data = body as { message?: unknown; level?: unknown; reelId?: unknown; learnerId?: unknown; topic?: unknown };
   if (typeof data.learnerId !== "string" || typeof data.message !== "string") {
     return json({ error: "Ask a short question." }, 400);
   }
@@ -27,10 +28,13 @@ export async function POST(request: Request) {
   }
   const learner = await learnerFor(viewer, data.learnerId);
   if (!learner) return json({ error: "Learner not found." }, 404);
+  const topicId = typeof data.topic === "string" ? data.topic : "";
+  if (!getPack(topicId)) return json({ error: "That topic is not on the path." }, 400);
 
   const reelId = typeof data.reelId === "string" ? data.reelId.slice(0, 40) : null;
   const turn = askTeacher({
     message: data.message,
+    topicId,
     level: data.level as Level,
     reelId,
     learnerName: learner.name,
