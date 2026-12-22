@@ -13,6 +13,9 @@ export async function requireViewer(request: Request): Promise<Viewer | Response
   const identity = await requireIdentity(request);
   if (identity instanceof Response) return identity;
   const viewer = identity as Viewer;
+  if (viewer.kind && viewer.kind !== "person") {
+    return json({ error: "Sign in with your email to keep a learner's progress." }, 403);
+  }
   return viewer;
 }
 

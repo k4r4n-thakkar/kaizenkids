@@ -78,6 +78,14 @@ h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; margin: 0.2rem 0 
 h2 { margin: 0.4rem 0; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: #c44569; margin: 0; }
 .lead { font-size: 1.05rem; line-height: 1.45; }
+.account-note {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #efe9ff;
+  color: var(--ink);
+  line-height: 1.4;
+}
 
 .panel, .topic-card, .reel, .sheet-card {
   background: var(--card);

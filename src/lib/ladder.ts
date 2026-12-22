@@ -14,7 +14,8 @@ import {
 } from "./curriculum";
 
 export type { Level };
-import { LATER_TOPICS, type TopicPack } from "./topic-content";
+import { ANGLES, LINES, SHAPE_TOPICS, TRIANGLE_ANGLES } from "./shape-content";
+import { LATER_TOPICS, q, type TopicPack } from "./topic-content";
 
 export const UNLOCK_MASTERY = 80;
 
@@ -46,10 +47,15 @@ const trianglePack: TopicPack = {
   reels: REELS,
   quizzes: QUIZZES,
   challenge: CHALLENGE,
-  warmup: [],
+  warmup: [
+    q("tr-w1", "angles", "An angle is…", ["The opening where two sides meet", "A curved side", "A color"], "a", "A triangle is built from straight sides and angles.", "angle-open", 1),
+    q("tr-w2", "angles", "A book corner is…", ["A right angle", "A curve", "A segment"], "a", "We will look for that corner on some triangles.", "right-angle", 1),
+  ],
 };
 
-export const TOPIC_PACKS: TopicPack[] = [trianglePack, ...LATER_TOPICS];
+export const TOPIC_PACKS: TopicPack[] = [LINES, ANGLES, trianglePack, TRIANGLE_ANGLES, ...SHAPE_TOPICS, ...LATER_TOPICS];
+
+export const FIRST_TOPIC = LINES.id;
 
 export function getPack(topicId: string): TopicPack | undefined {
   return TOPIC_PACKS.find((topic) => topic.id === topicId);
@@ -99,8 +105,10 @@ export function buildLadder(rows: TopicProgress[]): LadderTopic[] {
   return TOPIC_PACKS.map((pack, index) => {
     const previous = index === 0 ? null : TOPIC_PACKS[index - 1];
     const previousProgress = previous ? byTopic.get(previous.id) : null;
+    const alreadyStarted = Boolean(byTopic.get(pack.id));
     const unlocked =
       index === 0 ||
+      alreadyStarted ||
       Boolean(previousProgress && previousProgress.sessions_completed >= 1 && previousProgress.mastery >= UNLOCK_MASTERY);
     const lockReason = unlocked
       ? null
@@ -119,7 +127,7 @@ export function buildLadder(rows: TopicProgress[]): LadderTopic[] {
 
 export function currentTopicId(ladder: LadderTopic[]): string {
   const open = ladder.find((topic) => topic.unlocked && (topic.progress?.mastery ?? 0) < UNLOCK_MASTERY);
-  return open?.id ?? ladder.filter((topic) => topic.unlocked).at(-1)?.id ?? TOPIC;
+  return open?.id ?? ladder.filter((topic) => topic.unlocked).at(-1)?.id ?? FIRST_TOPIC;
 }
 
 export { LEVEL_COPY };

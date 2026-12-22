@@ -8,7 +8,7 @@ type Card = {
   check?: [string, string, string, string, string];
 };
 
-function q(
+export function q(
   id: string,
   skill: string,
   prompt: string,
@@ -66,7 +66,7 @@ export type TopicPack = {
   warmup: Question[];
 };
 
-function pack(input: {
+export function pack(input: {
   id: string;
   title: string;
   idea: string;
@@ -99,69 +99,6 @@ function pack(input: {
 }
 
 export const LATER_TOPICS: TopicPack[] = [
-  pack({
-    id: "angles",
-    title: "Angles",
-    idea: "An angle is the opening where two sides meet.",
-    skill: "angles",
-    skillLabel: "Compare and name angles",
-    scene: "angles",
-    placement: [
-      q("an-p1", "angles", "What is an angle?", ["The opening where two sides meet", "The color of a side", "A curved edge"], "a", "An angle is the opening at a corner.", "angles", 1),
-      q("an-p2", "angles", "A square corner is called…", ["A right angle", "A curved angle", "No angle"], "a", "A square corner is a right angle.", "right-angle", 1),
-      q("an-p3", "angles", "An angle smaller than a square corner is…", ["Acute", "Obtuse", "A full turn"], "a", "Smaller than a right angle is acute.", "angles", 2),
-      q("an-p4", "angles", "The three corners of a triangle together make…", ["A straight line", "A circle", "Four right angles"], "a", "The three corners fit together into a straight line.", "angle-sum", 3),
-    ],
-    sprout: [
-      { title: "Corners open", caption: "An angle is the opening between two sides.", narration: "Look at a corner. The two sides open like a door. That opening is an angle. A wide door makes a big angle.", scene: "angles", check: ["What makes an angle bigger?", "A wider opening", "A brighter color", "A longer name", "a"] },
-      { title: "The square corner", caption: "A book corner is a right angle.", narration: "Hold a book corner on a triangle corner. If they match, the triangle has a right angle.", scene: "right-angle" },
-      { title: "Smaller and larger", caption: "Smaller than a square corner is acute. Larger is obtuse.", narration: "If the opening is smaller than the book corner, we call it acute. If it is larger, we call it obtuse.", scene: "angles", check: ["An opening smaller than a book corner is…", "Acute", "Obtuse", "Straight", "a"] },
-      { title: "Three corners", caption: "Every triangle has three angles.", narration: "A triangle has three corners, so it has three angles. Next we will check what you noticed.", scene: "angle-sum" },
-    ],
-    grower: [
-      { title: "Name the opening", caption: "Acute is smaller than a right angle. Obtuse is larger.", narration: "Compare each corner with a book. Smaller is acute. The same is right. Larger is obtuse.", scene: "angles", check: ["A corner larger than a book corner is…", "Obtuse", "Acute", "A side", "a"] },
-      { title: "One right angle", caption: "A triangle can have one right angle.", narration: "A right triangle has one square corner. The other two corners are acute, because they have less room.", scene: "right-angle" },
-      { title: "Corners fit together", caption: "The three angles of a triangle make a straight line.", narration: "Tear or trace the three corners and place them side by side. They make a straight line. That is why the angles belong together.", scene: "angle-sum", check: ["Placing the three corners together makes…", "A straight line", "A circle", "A square", "a"] },
-      { title: "Use the names", caption: "Name the angle by comparing it with a square corner.", narration: "When a question shows a corner, compare it with a book corner before you choose acute, right, or obtuse.", scene: "angles" },
-    ],
-    explorer: [
-      { title: "Measure by comparing", caption: "Compare first. Name the angle after.", narration: "You do not need a protractor yet. A square corner is enough to sort acute, right, and obtuse.", scene: "angles" },
-      { title: "A straight line", caption: "Three triangle angles together make a straight angle.", narration: "A straight line is a straight angle. The three corners of any triangle fill that straight angle exactly.", scene: "angle-sum", check: ["Why can a triangle have only one right angle?", "The other corners still need room", "A triangle has four corners", "Every corner must be right", "a"] },
-      { title: "Obtuse triangles", caption: "A triangle can have one obtuse angle.", narration: "If one corner is obtuse, the other two must be acute. There is not enough room for two obtuse corners.", scene: "angles", check: ["How many obtuse angles can one triangle have?", "At most one", "Two", "Three", "a"] },
-      { title: "Explain the fit", caption: "Say how you know, not only the name.", narration: "A strong answer names the angle and says what you compared it with.", scene: "angle-sum" },
-    ],
-    quiz: {
-      sprout: [
-        q("an-sq1", "angles", "An angle is…", ["The opening between two sides", "A curved side", "The middle of a side"], "a", "The opening at a corner is the angle.", "angles", 1),
-        q("an-sq2", "angles", "A book corner shows…", ["A right angle", "An acute angle only", "No angle"], "a", "A book corner is a right angle.", "right-angle", 1),
-        q("an-sq3", "angles", "How many angles does a triangle have?", ["3", "2", "4"], "a", "Three corners make three angles.", "angle-sum", 1),
-        q("an-sq4", "angles", "A small opening is…", ["Acute", "Obtuse", "A side"], "a", "Smaller than a square corner is acute.", "angles", 2),
-        q("an-sq5", "angles", "A wide opening, larger than a book corner, is…", ["Obtuse", "Acute", "Closed"], "a", "Larger than a right angle is obtuse.", "angles", 2),
-      ],
-      grower: [
-        q("an-gq1", "angles", "Which angle matches a book corner?", ["Right", "Acute", "Obtuse"], "a", "A matching square corner is a right angle.", "right-angle", 1),
-        q("an-gq2", "angles", "The other two angles in a right triangle are…", ["Acute", "Obtuse", "Right"], "a", "After one right angle, the other corners are smaller.", "right-angle", 2),
-        q("an-gq3", "angles", "The three angles of a triangle together make…", ["A straight line", "A full circle", "Two squares"], "a", "They fit into a straight angle.", "angle-sum", 2),
-        q("an-gq4", "angles", "An obtuse angle is…", ["Larger than a right angle", "Smaller than a right angle", "Exactly a right angle"], "a", "Obtuse means larger than a square corner.", "angles", 2),
-        q("an-gq5", "angles", "Can a triangle have two right angles?", ["No", "Yes, always", "Only if it is equilateral"], "a", "Two right angles would leave no room for the third corner.", "angle-sum", 3),
-      ],
-      explorer: [
-        q("an-eq1", "angles", "One angle is obtuse. The other two must be…", ["Acute", "Obtuse", "Right"], "a", "There is room for only one obtuse angle.", "angles", 2),
-        q("an-eq2", "angles", "Why do the three angles make a straight line?", ["They fill a straight angle exactly", "Triangles have no corners", "Lines are always curved"], "a", "Placed together, the three corners form a straight angle.", "angle-sum", 3),
-        q("an-eq3", "angles", "A triangle has angles that are all smaller than a book corner. It is…", ["Acute", "Right", "Obtuse"], "a", "All three angles are acute.", "angles", 2),
-        q("an-eq4", "angles", "What should you compare an angle with first?", ["A square corner", "The color of the triangle", "The longest name"], "a", "A square corner sorts acute, right, and obtuse.", "right-angle", 1),
-        q("an-eq5", "angles", "Two angles are acute and one is right. The triangle is…", ["A right triangle", "An obtuse triangle", "Not a triangle"], "a", "One right angle makes a right triangle.", "right-angle", 2),
-      ],
-    },
-    challenge: [
-      q("an-ch1", "angles", "A triangle has one obtuse angle. What must be true?", ["The other two angles are acute", "All three angles are obtuse", "It has four corners"], "a", "Only one corner can be obtuse.", "angles", 3),
-      q("an-ch2", "angles", "If two corners already make a right angle together, the third corner is…", ["Also a right angle, because the three make a straight line", "Obtuse", "Missing"], "a", "A straight line is two right angles. The leftover corner is a right angle.", "angle-sum", 3),
-    ],
-    warmup: [
-      q("an-w1", "recognize", "How many corners does a triangle have?", ["3", "2", "5"], "a", "A triangle has 3 corners.", "count", 1),
-      q("an-w2", "right-angle", "A book corner is…", ["A square corner", "A curved side", "An open gap"], "a", "We already used the book corner as a right angle.", "right-angle", 1),
-    ],
-  }),
   pack({
     id: "area",
     title: "Area",
@@ -221,8 +158,8 @@ export const LATER_TOPICS: TopicPack[] = [
       q("ar-ch2", "area", "Two triangles share a base and a height. Their areas are…", ["Equal", "Always different", "Zero"], "a", "Same base and height, same area.", "half-rect", 3),
     ],
     warmup: [
-      q("ar-w1", "angles", "A square corner is…", ["A right angle", "An acute angle", "A side"], "a", "Area pictures often sit on a square corner.", "right-angle", 1),
-      q("ar-w2", "sides", "A triangle has how many sides?", ["3", "4", "2"], "a", "We still count 3 sides.", "count", 1),
+      q("ar-w1", "polygons", "A hexagon has how many sides?", ["6", "3", "4"], "a", "Hex means six.", "polygons", 1),
+      q("ar-w2", "sides", "A triangle has how many sides?", ["3", "4", "2"], "a", "We still count 3 sides before we cover it.", "count", 1),
     ],
   }),
   pack({

@@ -1,6 +1,7 @@
 import { AVATARS } from "@/lib/curriculum";
 import { sql } from "@/lib/db";
 import { cleanName, type LearnerRow } from "@/lib/learners";
+import { rememberAccount } from "@/lib/account";
 import { json, ownerKey, requireViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const viewer = await requireViewer(request);
   if (viewer instanceof Response) return viewer;
+  await rememberAccount(viewer);
   const rows = await sql<LearnerRow>(
     "select id, name, avatar, grade, created_at from learners where owner_key = $1 order by created_at asc",
     [ownerKey(viewer)],
@@ -18,6 +20,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const viewer = await requireViewer(request);
   if (viewer instanceof Response) return viewer;
+  await rememberAccount(viewer);
 
   let body: unknown;
   try {
